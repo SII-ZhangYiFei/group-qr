@@ -176,10 +176,21 @@
         return new ZXing.QRCodeReader().decode(bitmap, hints).getText();
       }
 
+      // 只允许跳转到官方入群链接：个人微信群（weixin.qq.com）与企业微信外部群（c.weixin.com）
+      const ALLOWED_TARGETS = [
+        { hostname: 'weixin.qq.com', pathPrefix: '/g/' },
+        { hostname: 'c.weixin.com', pathPrefix: '/g/' }
+      ];
+
       function validate(payload) {
         const target = new URL(payload);
-        if (target.protocol !== 'https:' || target.hostname !== 'weixin.qq.com' || !target.pathname.startsWith('/g/')) {
-          throw new Error('最新图片不是有效的微信群二维码');
+        const allowed = ALLOWED_TARGETS.some((rule) =>
+          target.protocol === 'https:' &&
+          target.hostname === rule.hostname &&
+          target.pathname.startsWith(rule.pathPrefix)
+        );
+        if (!allowed) {
+          throw new Error('最新图片不是有效的入群二维码');
         }
         return target.href;
       }
